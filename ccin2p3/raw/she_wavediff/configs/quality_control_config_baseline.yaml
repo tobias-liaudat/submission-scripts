@@ -1,0 +1,75 @@
+# wf-psf quality-control configuration used by TrainWaveDiffPSF
+# (--quality_control_config quality_control_config.yaml).
+#
+# The model is first matched to every star in flux and tip/tilt; the matching
+# result is handed to the pipeline as the resource star_matching.default, which
+# must be declared here.
+#
+# Two outputs:
+# - `rejection` (valid_mask): the QC pipeline's threshold policies, one per
+#   metric, each switched on or off with `enabled`. Both are switched off for
+#   testing the star selection, so valid_mask is all True; set `enabled: true`
+#   to restore them.
+# - `selection` (selection__label: keep / review / drop, with reason codes): the
+#   core mask gate, then a robust tail on the relative model error, which does
+#   not depend on S/N. Thresholds calibrated on the 2015 development stars
+#   (cycle-2 model); see the wf-psf documentation of
+#   wf_psf.quality_control.selection.
+
+resources:
+  star_matching:
+    default: {}        # provided by TrainWaveDiffPSF
+
+metrics:
+  pixel_mask:          # must stay enabled: the selection gates read its diagnostics
+    enabled: true
+    params:
+      # 2 px around the stamp centre (15.5, 15.5): the 12 core pixels. The
+      # stars sit about 1 px off, so this covers 7 of a star's own 12 core
+      # pixels. `centre: centroid` (the matched model's centroid, passed by
+      # TrainWaveDiffPSF) is not used: the fit can slide off a strongly masked
+      # core, and the aperture would follow it.
+      aperture: {type: circular, centre: stamp_centre, radius: 2.0, unit: pixel}
+  matched_goodness_of_fit:
+    enabled: true
+    required_resources: [star_matching.default]
+    params: {}
+
+rejection:              # switched off for testing the selection (see header)
+  pixel_mask:
+    enabled: false
+    diagnostic: aperture_masked_fraction
+    policy: {threshold: {value: 0.5, operator: "<="}}
+  # The reduced chi-square grows as (S/N)^2 because of the model's own error,
+  # so this cut rejects mostly bright stars (on the development stars, 37 of
+  # the 56 it rejects are selected by `selection`, at median S/N 620 against
+  # 452). `selection` does not use it.
+  matched_goodness_of_fit:
+    enabled: false
+    diagnostic: reduced_chi2
+    policy: {threshold: {value: 20.0, operator: "<"}}
+
+selection:
+  gates:
+    mask_core:         # masked fraction of the 12 core pixels
+      diagnostic: pixel_mask.aperture_masked_fraction
+      max: 0.5
+    # Not used for now (simpler; the core gate covers the masked cores). Their
+    # diagnostics are still saved; uncomment to use them again:
+    # mask_model_flux:   # fraction of the matched model's flux on masked pixels
+    #   diagnostic: matched_goodness_of_fit.model_flux_masked_fraction
+    #   max: 0.2
+    # mask_global:       # masked fraction of the stamp
+    #   diagnostic: pixel_mask.total_masked_fraction
+    #   max: 0.5
+  tails:
+    model_error:       # robust z of log10 relative model error, gate-passing stars
+      diagnostic: matched_goodness_of_fit.relative_model_error
+      log10: true
+      drop_z: 5.0
+      review_z: 3.0
+  min_reference: 20
+
+reporting:
+  save_metrics: true
+  log_statistics: true

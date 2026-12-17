@@ -1,0 +1,37 @@
+# wf-psf quality-control configuration used by PreparePSFTraining
+# (--quality_control_config_prepare quality_control_config_prepare.yaml; the
+# IAL pipeline WF_PSF_Fitting_Pipeline passes it through the port of that name).
+#
+# Runs before training. PreparePSFTraining saves the result of every star
+# (--qc_result_dataset), then keeps in she_psf_dataset.npy only the stars with
+# valid_mask = True. A rejected star is not trained on, not matched and not in
+# the validation HDF5. An IAL run trains once, so this is the only cut that
+# shapes the model it delivers: the star selection of TrainWaveDiffPSF
+# (quality_control_config.yaml) labels stars for a next training.
+#
+# Core gate: reject a star when more than half of the 12 pixels within 2 px of
+# the stamp centre are masked. Same aperture and threshold as the `mask_core`
+# gate of the star selection and as the `pixel_mask` rejection policy of
+# quality_control_config.yaml (switched off there). The aperture stays on the
+# stamp centre: the matched centroid of a strongly masked star can be far off,
+# and no matching exists before training anyway. On the 2015 development stars
+# it keeps 1790 (88.8 %) and rejects the same 225 stars as the selection gate.
+# For comparison, a 5 px aperture with no masked pixel allowed keeps 474.
+#
+# Only the pixel masks are used: no model, no inverse variance.
+
+metrics:
+  pixel_mask:
+    enabled: true
+    params:
+      aperture: {type: circular, centre: stamp_centre, radius: 2.0, unit: pixel}
+
+rejection:
+  pixel_mask:
+    enabled: true
+    diagnostic: aperture_masked_fraction
+    policy: {threshold: {value: 0.5, operator: "<="}}
+
+reporting:
+  save_metrics: true
+  log_statistics: true

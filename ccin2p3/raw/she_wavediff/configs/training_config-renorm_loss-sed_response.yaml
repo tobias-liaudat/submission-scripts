@@ -88,7 +88,7 @@ training:
     sed_response:
       enabled: True
       # 'euclid_mdb': PLM transmission x CCD QE from the Euclid MDB tables of
-      #   auxdir/instrument (as SHE_PSFToolkit without polarisation and ice).
+      #   auxdir/instrument.
       #   If a table is not found, wf-psf logs a warning and uses
       #   'euclid_svo_public' (the public SVO curve shipped with wf-psf).
       source: euclid_mdb
@@ -96,7 +96,7 @@ training:
       # ccd_misalignments_aux_path.
       plm_transmission_aux_path: instrument/PLMTransmissionVISNominalEOLCBE_3.0.csv
       quantum_efficiency_aux_path: instrument/VISCBEMeanDetectorQuantumEfficiencyNominalEOL_2.0.csv
-      # Field point (column) of the PLM transmission table, as SHE_PSFToolkit.
+      # Field point (column) of the PLM transmission table.
       plm_field_point: F2
       # Fraction of the response peak that bounds the integration band.
       min_fraction: 0.01

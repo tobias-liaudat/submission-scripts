@@ -134,6 +134,11 @@ training:
     
       # Zernike polynomial modes to use on the parametric part.
       n_zernikes: 25
+
+      # Flag to fit tip and tilt (Zernike indices 1 and 2) in the parametric part. If False, they
+      # are masked from the first cycle, so each star's tip/tilt lives only in its per-star term
+      # (centroid correction). Use False with centroid_refinement.
+      fit_tip_tilt: True
     
       # Max polynomial degree of the parametric part.  chg to max_deg_param
       d_max: 2  
@@ -176,6 +181,15 @@ training:
     # over their unmasked pixels) and 'mse' (Mean Squared Error).
     # Default: 'mask_mse'. Choose 'mse' if the dataset does not include a mask.
     loss: 'mask_mse'
+
+    # Refinement of each star's tip/tilt (centroid) with the star matcher after every training
+    # cycle but the last, in place of the moment-based value. Use it with fit_tip_tilt: False.
+    centroid_refinement:
+      # Flag to enable the centroid refinement
+      enabled: False
+      # Fit of the tip/tilt. Options: 'loss' (pixel weights and flux of the training loss) and
+      # 'inverse_variance' (maximum-likelihood fit with the icovs).
+      weights: loss
 
     # Monitor function used during training for checkpoint saving, e.g. options: loss,
     monitor: loss

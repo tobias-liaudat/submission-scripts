@@ -2,8 +2,8 @@
 # Step 9 (SHE_Validation ValidatePSFResStarPos, WaveDiff mode) on one step-8 run.
 # Submit from this jobs/ folder:
 #
-#   sbatch validate_wavediff.sh <ppo_hash> <run name> [stamp_size]
-#   sbatch validate_wavediff.sh a0c6db68 training_config_baseline_123456
+#   sbatch validate_wavediff.sh <ppo_hash> -r <run name> [-s stamp_size]
+#   sbatch validate_wavediff.sh a0c6db68 -r training_config_baseline_123456 -s 32
 #
 # <run name> is a folder of <ppo>/wavediff_runs/ made by train_wavediff.sh. The
 # chi2 is computed in the central <stamp_size> px cutout (default 20; the IAL
@@ -16,7 +16,7 @@
 #SBATCH --job-name=wd_validate
 #SBATCH --ntasks=1
 #SBATCH --mem 8G
-#SBATCH --time=0-02:00
+#SBATCH --time=0-04:00
 #SBATCH --hint=nomultithread
 #SBATCH --output=logs/%x_%j.out
 #SBATCH --error=logs/%x_%j.err
@@ -24,9 +24,18 @@
 #SBATCH --mail-type=ALL
 #SBATCH -A euclid
 
-PPO=${1:?usage: sbatch validate_wavediff.sh <ppo_hash> <run name> [stamp_size]}
-RUN=${2:?usage: sbatch validate_wavediff.sh <ppo_hash> <run name> [stamp_size]}
-STAMP=${3:-20}
+PPO=${1:?usage: sbatch validate_wavediff.sh <ppo_hash> -r <run name> [-s stamp_size]}
+shift
+RUN=
+STAMP=20
+while getopts r:s: opt; do
+  case $opt in
+    r) RUN=$OPTARG ;;
+    s) STAMP=$OPTARG ;;
+    *) exit 1 ;;
+  esac
+done
+[ -n "$RUN" ] || { echo "usage: sbatch validate_wavediff.sh <ppo_hash> -r <run name> [-s stamp_size]"; exit 1; }
 
 PPODIR=/sps/euclid/Users/tliaudat/dr1/ppo_$PPO
 PPOWORK=$PPODIR/workdir

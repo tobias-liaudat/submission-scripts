@@ -192,10 +192,17 @@ training:
       # Fit of the tip/tilt. Options: 'loss' (pixel weights and flux of the training loss) and
       # 'inverse_variance' (maximum-likelihood fit with the icovs).
       weights: loss
-      # Star-matching settings (exact matching by default). batch_size: number of stars
-      # rendered together; larger is faster on a GPU if memory allows.
+      # Star-matching settings. batch_size: number of stars rendered together; larger is
+      # faster on a GPU if memory allows.
       matching:
+        # Matching method. Options: 'exact' (default; full model renders) and 'fast'
+        # (Fourier-shift surrogate, then exact renders).
+        method: exact
+        # Jacobian of the exact renders. Options: 'finite_difference' (default) and
+        # 'analytic' (hand-written derivative of the PSF layer, faster).
+        jacobian: finite_difference
         batch_size: 32
+
 
     # Monitor function used during training for checkpoint saving, e.g. options: loss,
     monitor: loss

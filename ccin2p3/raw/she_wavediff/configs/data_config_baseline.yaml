@@ -1,19 +1,11 @@
-# Training and test data sets for training and/or metrics evaluation
 params:
-  # Directory path to full (un-split) dataset, relative to the workdir.
-  # TrainWaveDiffPSF reads the dataset named by its (required) --she_psf_dataset
-  # option instead; data_dir and file are used only without that option.
-  data_dir: she_prepare_train
-  # Dataset filename (currently only .npy files supported)
-  file: she_psf_dataset.npy
-  # Provide name of the field in the dataset representing sources (stars)
-  target_field: images
-  # Provide train/test split ratio and seed
-  train_fraction: 0.8
-  seed: 18343829
-  # Define your own canonical keys used for training (overrides DEFAULT)
   canonical_keys:
-      - sources
-      - positions
-      - seds
-      - masks
+  - sources
+  - positions
+  - seds
+  - masks
+  data_dir: /sps/euclid/Users/tliaudat/dr1/ppo_a0c6db68/workdir
+  file: she_psf_dataset.npy
+  seed: 18343829
+  target_field: images
+  train_fraction: 0.8

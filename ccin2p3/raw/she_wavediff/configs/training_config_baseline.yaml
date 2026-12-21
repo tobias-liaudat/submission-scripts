@@ -78,6 +78,30 @@ training:
     # Standard deviation of the multiplicative SED Gaussian noise.
     sed_sigma: 0
 
+    # VIS instrument response applied to the catalogue SEDs (wf-psf
+    # `sed_response`). The catalogue SEDs (photons, 455-995 nm) carry no
+    # passband. Each SED is multiplied by the response and integrated over
+    # n_bins_lambda equal-width bins spanning the band where the response is at
+    # least min_fraction of its peak (about 498-930 nm here).
+    # Disabled: each SED is binned over its own range with no passband, as in
+    # the baseline, new_loss and loss_renorm runs (an older wf-psf ignores the
+    # block).
+    sed_response:
+      enabled: False
+      # 'euclid_mdb': PLM transmission x CCD QE from the Euclid MDB tables of
+      #   auxdir/instrument (as SHE_PSFToolkit without polarisation and ice).
+      #   If a table is not found, wf-psf logs a warning and uses
+      #   'euclid_svo_public' (the public SVO curve shipped with wf-psf).
+      source: euclid_mdb
+      # Paths relative to the auxdir, resolved from ELEMENTS_AUX_PATH like
+      # ccd_misalignments_aux_path.
+      plm_transmission_aux_path: instrument/PLMTransmissionVISNominalEOLCBE_3.0.csv
+      quantum_efficiency_aux_path: instrument/VISCBEMeanDetectorQuantumEfficiencyNominalEOL_2.0.csv
+      # Field point (column) of the PLM transmission table, as SHE_PSFToolkit.
+      plm_field_point: F2
+      # Fraction of the response peak that bounds the integration band.
+      min_fraction: 0.01
+
     #Limits of the PSF field coordinates for the x axis.
     x_lims: [-151.126, 151.126]
 
@@ -149,7 +173,7 @@ training:
     # Options: 'mask_mse' (Masked Mean Squared Error), 'mask_mse_fitted_flux'
     # (masked MSE after fitting one flux per star, so the loss constrains the PSF
     # shape and not the stamp normalisation. PreparePSFTraining normalises stamps
-    # over their unmasked pixels; wf-psf D-029) and 'mse' (Mean Squared Error).
+    # over their unmasked pixels) and 'mse' (Mean Squared Error).
     # Default: 'mask_mse'. Choose 'mse' if the dataset does not include a mask.
     loss: 'mask_mse_fitted_flux'
 

@@ -175,7 +175,7 @@ training:
     # shape and not the stamp normalisation. PreparePSFTraining normalises stamps
     # over their unmasked pixels) and 'mse' (Mean Squared Error).
     # Default: 'mask_mse'. Choose 'mse' if the dataset does not include a mask.
-    loss: 'mask_mse_fitted_flux'
+    loss: 'mask_mse'
 
     # Monitor function used during training for checkpoint saving, e.g. options: loss,
     monitor: loss

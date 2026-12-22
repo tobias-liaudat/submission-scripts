@@ -132,7 +132,11 @@ training:
       l2_param: 0.
     
       # Zernike polynomial modes to use on the parametric part.
-      n_zernikes: 0
+      # 3 is the smallest value that works here: 0 fails at the start of training (the SED
+      # simulator uses it as its Zernike order), and fit_tip_tilt: False needs the tip/tilt
+      # modes (indices 1 and 2) to exist. With cycle_def: only-non-parametric the parametric
+      # field is set to zero before every cycle and never trained, so it contributes nothing.
+      n_zernikes: 3
 
       # Flag to fit tip and tilt (Zernike indices 1 and 2) in the parametric part. If False, they
       # are masked from the first cycle, so each star's tip/tilt lives only in its per-star term
@@ -231,6 +235,10 @@ training:
       total_cycles: 3
          
       # Train cycle definition. It can be: 'parametric', 'non-parametric', 'complete', 'only-non-parametric' and 'only-parametric'."
+      # 'non-parametric' trains only the non-parametric part and keeps the parametric field as
+      # it is (here its random initialisation, never trained). 'only-non-parametric' also sets
+      # the parametric field to zero before every cycle. With either of the two,
+      # learning_rate_params and n_epochs_params are unused (but still need one value per cycle).
       cycle_def: only-non-parametric
 
       # Make checkpoint at every cycle or just save the checkpoint at the end of the training."
@@ -246,7 +254,7 @@ training:
       learning_rate_non_params: [1.0e-1, 6.0e-2, 6.0e-2]
  
       # Number of training epochs of the parametric parts. It should be a strign where numeric values are separated by spaces."
-      n_epochs_params: [15, 15, 15] 
+      n_epochs_params: [1, 1, 1] 
   
       # Number of training epochs of the non-parametric parts. It should be a str where numeric values are separated by spaces."
       n_epochs_non_params: [50, 50, 100]

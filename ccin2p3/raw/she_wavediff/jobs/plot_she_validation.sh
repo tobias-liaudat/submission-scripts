@@ -12,7 +12,7 @@
 #SBATCH --job-name=wd_plot_validation
 #SBATCH --ntasks=1
 #SBATCH --mem 8G
-#SBATCH --time=0-01:00
+#SBATCH --time=0-04:00
 #SBATCH --hint=nomultithread
 #SBATCH --output=logs/%x_%j.out
 #SBATCH --error=logs/%x_%j.err

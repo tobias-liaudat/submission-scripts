@@ -5,9 +5,10 @@
 #   sbatch plot_she_validation.sh a0c6db68 -r training_config_baseline_123456
 #
 # <validation_folder> is a she_validation_s<stamp_size>_<job id> folder of the run (default: the most
-# recent one). The plots go to <validation_folder>/plots/, with plot.log. The script is SCRIPT below
-# (a copy of ../scripts/plot_she_validation.py). It needs SHE_Validation from the branch
-# feature-updated-psf-reports: give the clone of that branch with -b, or set SHE_VALIDATION_CLONE below.
+# recent one). The plots go to <validation_folder>/plots/, with plot.log. The script is SCRIPT below.
+# It needs SHE_Validation_PSF from the branch feature-updated-psf-reports, as the 10.5 release that
+# E-Run provides lacks its plot functions: give a clone of that branch with -b, or set
+# SHE_VALIDATION_CLONE below. The clone needs no build; E-Run provides the other dependencies.
 #SBATCH --job-name=wd_plot_validation
 #SBATCH --ntasks=1
 #SBATCH --mem 8G
@@ -20,7 +21,7 @@
 #SBATCH -A euclid
 
 SCRIPT=/sps/euclid/Users/tliaudat/dr1/ppo_a0c6db68/wavediff_runs/scripts/plot_she_validation.py
-SHE_VALIDATION_CLONE=   # clone of SHE_Validation on feature-updated-psf-reports
+SHE_VALIDATION_CLONE=SHE_VALIDATION_CLONE=/sps/euclid/Users/tliaudat/dr1/SHE_Validation_reports   # clone of SHE_Validation on feature-updated-psf-reports
 
 PPO=${1:?usage: sbatch plot_she_validation.sh <ppo_hash> -r <run name> [-v validation_folder] [-b she_validation_clone]}
 shift
@@ -35,7 +36,7 @@ while getopts r:v:b: opt; do
   esac
 done
 [ -n "$RUN" ] || { echo "usage: sbatch plot_she_validation.sh <ppo_hash> -r <run name> [-v validation_folder] [-b she_validation_clone]"; exit 1; }
-[ -d "$SHE_VALIDATION_CLONE/SHE_Validation_PSF" ] || { echo "no SHE_Validation clone: give it with -b or set SHE_VALIDATION_CLONE"; exit 1; }
+[ -d "$SHE_VALIDATION_CLONE/SHE_Validation_PSF" ] || { echo "no clone of SHE_Validation (branch feature-updated-psf-reports): give it with -b or set SHE_VALIDATION_CLONE"; exit 1; }
 [ -f "$SCRIPT" ] || { echo "no plot script: $SCRIPT"; exit 1; }
 
 RUNDIR=/sps/euclid/Users/tliaudat/dr1/ppo_$PPO/wavediff_runs/$RUN

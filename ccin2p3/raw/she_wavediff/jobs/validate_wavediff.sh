@@ -59,5 +59,7 @@ E-Run SHE_Validation 10.5 SHE_Validation_ValidatePSFResStarPos --psf_fit_mode=Wa
     --she_validation_test_results_product validation_output_wavediff.xml \
     --stamp_size "$STAMP" \
     > validate.log 2>&1
+STATUS=$?   # the job's exit status, which train_validate_plot.sh waits on
 
 find "$OUT" -type l -delete
+exit $STATUS

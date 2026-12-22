@@ -21,7 +21,7 @@
 #SBATCH -A euclid
 
 SCRIPT=/sps/euclid/Users/tliaudat/wf_repos/scripts/plot_she_validation.py
-SHE_VALIDATION_CLONE=SHE_VALIDATION_CLONE=/sps/euclid/Users/tliaudat/dr1/SHE_Validation_reports   # clone of SHE_Validation on feature-updated-psf-reports
+SHE_VALIDATION_CLONE=/sps/euclid/Users/tliaudat/dr1/SHE_Validation_reports   # clone of SHE_Validation on feature-updated-psf-reports
 
 PPO=${1:?usage: sbatch plot_she_validation.sh <ppo_hash> -r <run name> [-v validation_folder] [-b she_validation_clone]}
 shift
